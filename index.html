@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cap Réussite IA — Coach Étudiant</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#090612;
+  --plum:#1a0c2e;
+  --surface:rgba(22,15,40,.78);
+  --surface-hi:rgba(34,22,60,.9);
+  --border:rgba(192,132,252,.28);
+  --border-hi:rgba(244,114,182,.65);
+  --text:#f8fafc;
+  --muted:#b8a9c9;
+  --violet:#9333ea;
+  --pink:#ec4899;
+  --cyan:#38bdf8;
+  --emerald:#10b981;
+  --amber:#f59e0b;
+  --d:"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{
+  font:15px/1.45 var(--d);
+  color:var(--text);
+  background:radial-gradient(circle at 50% 35%,#261042 0%,#0d071a 55%,#06030d 100%);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ---------- HERO STYLE ALLYVERA ---------- */
+.hero{
+  position:fixed;inset:0;z-index:20;
+  background:#07040f;
+  display:flex;align-items:center;justify-content:center;
+  padding:22px;
+  transition:transform .85s cubic-bezier(.7,0,.2,1),opacity .6s ease;
+}
+.app .hero{transform:translateY(-100%);opacity:0;pointer-events:none}
+
+/* Halo flou arrière comme sur l'image */
+.hero-glow{
+  position:absolute;width:68vw;height:68vh;border-radius:50%;
+  background:radial-gradient(circle,rgba(168,85,247,.55) 0%,rgba(236,72,153,.32) 45%,rgba(56,189,248,.18) 70%,transparent 80%);
+  filter:blur(75px);
+  animation:pulseGlow 8s ease-in-out infinite alternate;
+  pointer-events:none;
+}
+@keyframes pulseGlow{to{transform:scale(1.12) rotate(12deg)}}
+
+/* Cadre vitré principal */
+.hero-frame{
+  position:relative;width:100%;height:100%;max-width:1440px;max-height:880px;
+  border-radius:26px;
+  background:linear-gradient(145deg,rgba(32,14,58,.72),rgba(13,7,26,.86));
+  backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 30px 90px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.18);
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:28px 38px;overflow:hidden;
+}
+
+/* Barre du haut minimaliste */
+.hero-nav{display:flex;justify-content:space-between;align-items:center;z-index:4;font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;color:#e9d5ff}
+.nav-links{display:flex;gap:26px;opacity:.85}
+@media(max-width:720px){.nav-links{display:none}}
+.nav-pills{display:flex;gap:10px;align-items:center}
+.pill-btn{
+  padding:9px 22px;border-radius:99px;font:700 .82rem var(--d);letter-spacing:.06em;text-transform:uppercase;
+  cursor:pointer;transition:transform .2s,box-shadow .2s;border:1px solid rgba(255,255,255,.25);
+}
+.pill-btn.primary{background:linear-gradient(135deg,#f5d0fe,#e879f9);color:#1a0529;border:none;box-shadow:0 0 25px rgba(232,121,249,.45)}
+.pill-btn.ghost{background:rgba(255,255,255,.06);color:#fff}
+.pill-btn:hover{transform:translateY(-2px)}
+
+/* Centre : Texte géant + Ruban 3D iridescent par-dessus */
+.hero-center{
+  position:relative;flex:1;display:flex;align-items:center;justify-content:center;
+  user-select:none;
+}
+.mega-title{
+  font:900 clamp(3.4rem,11.5vw,10.5rem)/.9 var(--d);
+  letter-spacing:.04em;text-transform:uppercase;text-align:center;
+  background:linear-gradient(180deg,#ffffff 15%,#e9d5ff 55%,#a855f7 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 18px 35px rgba(0,0,0,.65));
+  z-index:1;
+}
+
+
+
+/* Textes latéraux verticaux & bas de cadre */
+.side-year{
+  position:absolute;left:28px;top:50%;transform:translateY(-50%) rotate(-90deg);
+  font:700 .78rem var(--d);letter-spacing:.25em;color:rgba(255,255,255,.45);z-index:3;
+}
+.hero-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;z-index:4;flex-wrap:wrap}
+.about-box{max-width:340px;border-left:2px solid #e879f9;padding-left:14px}
+.about-box small{display:block;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:#f0abfc;margin-bottom:6px}
+.about-box p{font-size:.98rem;color:#f3e8ff;line-height:1.45}
+.cta-group{display:flex;gap:12px;align-items:center}
+.watch-btn{
+  display:inline-flex;align-items:center;gap:12px;
+  padding:12px 22px;border-radius:12px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);
+  color:#fff;font:700 .88rem var(--d);letter-spacing:.05em;cursor:pointer;
+  transition:background .2s,transform .2s;
+}
+.watch-btn:hover{background:rgba(232,121,249,.25);transform:translateY(-2px)}
+.play-tri{
+  width:24px;height:24px;border-radius:6px;background:#e879f9;color:#1a0529;
+  display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;
+}
+
+/* ---------- TABLEAU DE BORD PLEIN ÉCRAN ---------- */
+.ic{width:1.25em;height:1.25em;flex:none}
+.bento{
+  display:grid;gap:14px;padding:14px;min-height:100vh;
+  grid-template-columns:1.12fr 1fr 1fr 1fr;
+  grid-template-rows:auto minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas:
+    "head head head head"
+    "saisie bars bars donut"
+    "saisie plans plans calc";
+}
+@media(min-width:1101px){.bento{height:100vh;overflow:hidden}}
+@media(max-width:1100px){
+  .bento{height:auto;grid-template-columns:1fr 1fr;grid-template-rows:none;
+    grid-template-areas:"head head" "saisie saisie" "bars donut" "plans plans" "calc calc"}
+}
+@media(max-width:640px){.bento{grid-template-columns:1fr;grid-template-areas:"head" "saisie" "bars" "donut" "plans" "calc"}}
+
+.tile{
+  grid-area:var(--a);--fill:#e879f9;
+  display:flex;flex-direction:column;min-height:0;overflow:auto;
+  padding:16px 18px;
+  background:var(--surface);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid var(--border);border-radius:20px;
+  box-shadow:0 16px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);
+  transition:border-color .2s,background .2s;
+}
+.tile:hover{border-color:var(--border-hi);background:var(--surface-hi)}
+.tile.saisie{background:linear-gradient(160deg,rgba(76,29,149,.65),rgba(17,10,34,.9))}
+.tile.donut{background:linear-gradient(160deg,rgba(112,26,117,.55),rgba(17,10,34,.9))}
+.tile.calc{background:linear-gradient(160deg,rgba(30,58,138,.55),rgba(17,10,34,.9));--fill:#38bdf8}
+.tile.head{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;overflow:visible}
+
+h2{font:800 .92rem var(--d);letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:10px;color:#f3e8ff}
+h2 .ic{background:linear-gradient(135deg,#9333ea,#ec4899);color:#fff;border-radius:10px;padding:5px;width:1.9em;height:1.9em}
+.head h1{
+  font:900 clamp(1.2rem,2vw,1.6rem) var(--d);display:flex;align-items:center;gap:10px;
+  background:linear-gradient(90deg,#fff,#f0abfc,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.head h1 .ic{color:#f0abfc;width:1.5em;height:1.5em}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kpi{padding:5px 14px;border-radius:12px;text-align:center;min-width:105px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.kpi b{display:block;font:900 1.45rem var(--d);color:var(--c)}
+.kpi span{font-size:.75rem;color:var(--muted)}
+
+.btn{
+  margin-top:auto;display:flex;justify-content:center;align-items:center;gap:8px;
+  padding:12px 18px;font:800 .9rem var(--d);letter-spacing:.04em;text-transform:uppercase;
+  color:#1a0529;background:linear-gradient(135deg,#f5d0fe,#e879f9,#38bdf8);
+  border:none;border-radius:12px;box-shadow:0 8px 24px rgba(232,121,249,.35);cursor:pointer;
+}
+.btn.s{margin:0;padding:5px 11px;font-size:.72rem;background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+.btn.w{margin:0;padding:8px 14px;font-size:.8rem;background:rgba(255,255,255,.08);color:#fff;box-shadow:none}
+
+.sl{margin:3px 0 9px}
+.sl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.86rem;color:#e9d5ff}
+.sl b{font:800 1.2rem var(--d);color:#fff}.sl b i{font-style:normal;color:#f0abfc}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:9px;margin-top:5px;border-radius:99px;outline:0;cursor:pointer;
+  background:linear-gradient(90deg,var(--fill) var(--p,50%),rgba(255,255,255,.14) var(--p,50%));
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:21px;height:21px;border-radius:50%;
+  background:linear-gradient(135deg,#fff,#f0abfc);border:2px solid #140824;box-shadow:0 0 12px rgba(240,171,252,.85);
+}
+.txt,textarea{width:100%;padding:10px 13px;border:1px solid rgba(255,255,255,.16);border-radius:11px;background:rgba(10,5,22,.78);color:#fff;font:inherit;outline:0}
+.txt:focus,textarea:focus{border-color:#e879f9}
+#msg{min-height:22px;margin:6px 0;font-size:.85rem;color:#f0abfc}
+.cw{position:relative;flex:1;min-height:175px}
+
+.plan{padding:12px 14px;margin:0 4px 10px 0;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.04)}
+.plan h3{font:800 .95rem var(--d);display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#fff}
+.plan small{font:500 .8rem var(--d);color:var(--muted)}
+.plan ul{list-style:none;margin:8px 0 2px;padding:0}.plan li{margin:5px 0;font-size:.88rem;color:#f3e8ff}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.7rem;font-weight:800;text-transform:uppercase;
+  background:color-mix(in srgb,var(--c,#34d399) 22%,transparent);color:var(--c,#34d399);border:1px solid color-mix(in srgb,var(--c,#34d399) 55%,transparent)}
+.top,.en-pleine-lancee{--c:#34d399}.objectif,.bonus,.bon-potentiel{--c:#fbbf24}.boost,.a-booster{--c:#38bdf8}
+.x{background:none;border:0;font:600 .78rem inherit;cursor:pointer;color:var(--muted);margin-left:auto}
+.big{align-self:flex-start;font:900 2.4rem/1 var(--d);margin-top:4px;padding:8px 16px;background:rgba(10,5,22,.78);color:#fff;border:1px solid rgba(232,121,249,.45);border-radius:14px}
+.big.ok{border-color:#34d399;color:#34d399}.big.ko{border-color:#fbbf24;color:#fbbf24}.big small{font-size:1rem;color:var(--muted)}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px}
+</style></head><body>
+
+<!-- Icônes -->
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 20h18M7 20v-7M12 20V5M17 20v-10"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+<symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2c4 2 6 6 5 11l-3 3h-4l-3-3c-1-5 1-9 5-11zM9 17l-3 4M15 17l3 4"/><circle cx="12" cy="9" r="2"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
+</defs></svg>
+
+<!-- ============ PAGE D'ACCUEIL ÉDITORIALE ============ -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-frame">
+    <nav class="hero-nav">
+      <div class="nav-links">
+        <span>Accueil</span>
+        <span>Modèle IA</span>
+        <span>Colab &amp; Flask</span>
+        <span>Coaching</span>
+      </div>
+      <div class="nav-pills">
+        <button class="pill-btn primary" onclick="ouvrir(true)">Commencer</button>
+        <button class="pill-btn ghost" onclick="ouvrir(true)">Tableau de bord</button>
+      </div>
+    </nav>
+
+    <span class="side-year">2026</span>
+
+    <div class="hero-center">
+      <h1 class="mega-title">RÉUSSITE</h1>
+
+      
+      
+        <defs>
+          <linearGradient id="rib1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f5d0fe"/>
+            <stop offset="28%" stop-color="#a855f7"/>
+            <stop offset="62%" stop-color="#31105e"/>
+            <stop offset="85%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#fde047"/>
+          </linearGradient>
+          <linearGradient id="rib2" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="40%" stop-color="#6d28d9"/>
+            <stop offset="75%" stop-color="#1e093b"/>
+            <stop offset="100%" stop-color="#f472b6"/>
+          </linearGradient>
+          <linearGradient id="rib3" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#140626"/>
+            <stop offset="45%" stop-color="#c084fc"/>
+            <stop offset="78%" stop-color="#fb923c"/>
+            <stop offset="100%" stop-color="#fef08a"/>
+          </linearGradient>
+        </defs>
+        <!-- Boucles organiques entrelacées -->
+        <path d="M120,270 C55,210 85,95 190,85 C295,75 365,165 320,255 C275,345 160,365 110,295 C75,245 145,175 235,195 C315,212 335,295 260,335"
+              fill="none" stroke="url(#rib1)" stroke-width="34" stroke-linecap="round"/>
+        <path d="M295,120 C355,180 315,310 210,325 C105,340 55,245 105,165 C155,85 265,95 295,175 C320,242 230,295 155,255"
+              fill="none" stroke="url(#rib2)" stroke-width="26" stroke-linecap="round" opacity=".92"/>
+        <path d="M155,115 C225,65 335,125 315,220 C295,315 180,340 135,265 C95,200 175,135 255,160"
+              fill="none" stroke="url(#rib3)" stroke-width="16" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="hero-foot">
+      <div class="about-box">
+        <small>• À propos du projet</small>
+        <p>Une intelligence artificielle bienveillante qui révèle ton potentiel et crée ton plan de progression.</p>
+      </div>
+      <div class="cta-group">
+        <button class="watch-btn" onclick="ouvrir(true)">
+          Explorer l'application <span class="play-tri">▶</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TABLEAU DE BORD ============ -->
+<div class="bento" inert>
+ <header class="tile head" style="--a:head">
+  <h1><svg class="ic"><use href="#i-star"/></svg> Cap Réussite IA</h1>
+  <div class="kpis">
+   <div class="kpi" style="--c:#38bdf8"><b id="k1">0</b><span>Profils suivis</span></div>
+   <div class="kpi" style="--c:#34d399"><b id="k2">0%</b><span>Élan moyen</span></div>
+   <div class="kpi" style="--c:#f0abfc"><b id="k3">0</b><span>En pleine lancée</span></div>
+   <button class="btn w" onclick="ouvrir(false)"><svg class="ic"><use href="#i-home"/></svg> Accueil</button>
+  </div>
+ </header>
+
+ <section class="tile saisie" style="--a:saisie">
+  <h2><svg class="ic"><use href="#i-user"/></svg> Mon profil d'étude</h2>
+  <input class="txt" id="nom" placeholder="Prénom de l'étudiant" style="margin-bottom:10px">
+  <div id="curseurs"></div><div id="msg"></div>
+  <button class="btn" onclick="ajouter()">Analyser mon élan <svg class="ic"><use href="#i-rocket"/></svg></button>
+ </section>
+
+ <section class="tile" style="--a:bars">
+  <h2><svg class="ic"><use href="#i-chart"/></svg> Indice de réussite</h2>
+  <div class="cw"><canvas id="gB"></canvas></div>
+ </section>
+
+ <section class="tile donut" style="--a:donut">
+  <h2><svg class="ic"><use href="#i-target"/></svg> Dynamique globale</h2>
+  <div class="cw"><canvas id="gD"></canvas></div>
+ </section>
+
+ <section class="tile" style="--a:plans">
+  <h2><svg class="ic"><use href="#i-rocket"/></svg> Conseils personnalisés <button class="btn s" style="margin-left:auto" onclick="recalculer()">Actualiser</button></h2>
+  <div id="plans"></div>
+ </section>
+
+ <section class="tile calc" style="--a:calc">
+  <h2><svg class="ic"><use href="#i-calc"/></svg> Simulateur d'objectif</h2>
+  <label style="font-size:.8rem;color:#e9d5ff">Mes notes actuelles (note;coefficient)</label>
+  <textarea id="notes" rows="2" oninput="calcul()" style="margin:5px 0 8px">12;2
+14;1</textarea>
+  <div id="curseursCalc"></div>
+  <div style="display:flex;align-items:center;gap:12px;margin-top:auto">
+    <div class="big" id="res">—</div>
+    <p id="resTxt" style="font-size:.84rem;color:#f3e8ff"></p>
+  </div>
+ </section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const RC={"en pleine lancée":"#34d399","bon potentiel":"#fbbf24","à booster":"#38bdf8"};
+const slug=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"-");
+
+function ouvrir(o){
+ document.body.classList.toggle("app",o);
+ document.querySelector(".bento").inert=!o;document.querySelector(".hero").inert=o;
+ if(o)setTimeout(()=>{gB&&gB.resize();gD&&gD.resize()},80)}
+
+const CH=[
+ ["heures_etude","Révisions perso / semaine"," h",0,40,1,10],
+ ["absences","Absences à rattraper","",0,30,1,2],
+ ["moyenne_precedente","Moyenne actuelle"," /20",0,20,.5,12],
+ ["participation","Implication en cours"," /10",0,10,1,6],
+ ["sommeil","Sommeil par nuit"," h",3,12,.5,7.5]
+];
+const CC=[
+ ["objectif","Moyenne que je vise"," /20",0,20,.5,13],
+ ["coef_restant","Coef. prochain examen","",1,10,.5,3]
+];
+const mk=(a,calc)=>a.map(([id,l,u,mn,mx,st,v])=>`<div class="sl"><div class="top"><span>${l}</span><b><i id="v_${id}">${v}</i>${u}</b></div>
+ <input type="range" id="${id}" min="${mn}" max="${mx}" step="${st}" value="${v}" ${calc?'data-calc="1"':""}></div>`).join("");
+$("curseurs").innerHTML=mk(CH);$("curseursCalc").innerHTML=mk(CC,true);
+function maj(el){el.style.setProperty("--p",(el.value-el.min)/(el.max-el.min)*100+"%");$("v_"+el.id).textContent=el.value}
+document.querySelectorAll("input[type=range]").forEach(maj);
+document.addEventListener("input",e=>{if(e.target.type==="range"){maj(e.target);if(e.target.dataset.calc)calcul()}});
+
+const api=async(u,m="GET",b)=>{const r=await fetch(u,{method:m,headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});
+ if(r.status===204)return null;const j=await r.json();if(!r.ok)throw new Error(j.erreur||"Erreur");return j};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function ajouter(){
+ const d={nom:$("nom").value};CH.forEach(c=>d[c[0]]=$(c[0]).value);
+ try{const e=await api("/api/etudiants","POST",d);
+  $("msg").innerHTML=`✨ <b>${esc(e.nom)}</b> : ${Math.round(e.probabilite*100)} % d'élan (<b>${e.risque}</b>). Tes conseils sont prêts !`;
+  $("nom").value="";charger()}
+ catch(x){$("msg").textContent="❌ "+x.message}}
+async function recalculer(){await api("/api/recalculer","POST");charger()}
+async function supprimer(id){await api("/api/etudiants/"+id,"DELETE");charger()}
+
+let tc;function calcul(){clearTimeout(tc);tc=setTimeout(async()=>{
+ const notes=$("notes").value.split("\n").filter(l=>l.trim()).map(l=>{const[a,b]=l.split(";");return{note:a,coef:b}});
+ try{const r=await api("/api/calculateur","POST",{notes,objectif:$("objectif").value,coef_restant:$("coef_restant").value});
+  const q=r.requis,el=$("res");
+  el.className="big "+(q<=0?"ok":q>20?"ko":"");
+  el.innerHTML=q<=0?"✓":q>20?"★":q.toFixed(1)+"<small>/20</small>";$("resTxt").textContent=r.message}
+ catch(x){$("res").textContent="—";$("resTxt").textContent="❌ "+x.message}},200)}
+
+Chart.defaults.color="#e9d5ff";Chart.defaults.font.family="Segoe UI,system-ui,sans-serif";Chart.defaults.font.weight="600";
+let gB,gD;
+function graphiques(L){
+ if(!gB){
+  gB=new Chart($("gB"),{type:"bar",data:{labels:[],datasets:[{data:[],borderRadius:8,borderSkipped:false}]},
+   options:{indexAxis:"y",maintainAspectRatio:false,animation:{duration:850,easing:"easeOutQuart"},
+    scales:{x:{min:0,max:100,grid:{color:"rgba(255,255,255,.08)"},ticks:{callback:v=>v+" %"}},y:{grid:{display:false}}},plugins:{legend:{display:false}}}});
+  gD=new Chart($("gD"),{type:"doughnut",data:{labels:["En pleine lancée","Bon potentiel","À booster"],datasets:[{data:[0,0,0],backgroundColor:Object.values(RC),borderColor:"#140824",borderWidth:3,hoverOffset:10}]},
+   options:{maintainAspectRatio:false,cutout:"60%",animation:{duration:850},plugins:{legend:{position:"bottom",labels:{boxWidth:12,padding:12}}}}})}
+ const S=L.slice(0,12);
+ gB.data.labels=S.map(e=>e.nom);gB.data.datasets[0].data=S.map(e=>Math.round(e.probabilite*100));
+ gB.data.datasets[0].backgroundColor=S.map(e=>RC[e.risque]||"#34d399");gB.update();
+ gD.data.datasets[0].data=["en pleine lancée","bon potentiel","à booster"].map(r=>L.filter(e=>e.risque===r).length);gD.update()}
+
+function cnt(id,to,suf=""){const el=$(id),from=+el.dataset.v||0;el.dataset.v=to;const t0=performance.now();
+ (function f(){const k=Math.min(1,(performance.now()-t0)/700),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e)+suf;if(k<1)requestAnimationFrame(f)})()}
+
+async function charger(){
+ const L=await api("/api/etudiants");
+ graphiques(L);
+ cnt("k1",L.length);cnt("k2",L.length?Math.round(L.reduce((s,e)=>s+e.probabilite,0)/L.length*100):0,"%");
+ cnt("k3",L.filter(e=>e.risque==="en pleine lancée").length);
+ $("plans").innerHTML=L.length?L.map((e,i)=>`<div class="plan" style="animation-delay:${i*55}ms">
+  <h3>${esc(e.nom)} <span class="chip ${slug(e.risque)}">${esc(e.risque)}</span> <small>${Math.round(e.probabilite*100)} % · ${esc(e.source||"")}</small>
+  <button class="x" onclick="supprimer(${e.id})">Retirer</button></h3>
+  <ul>${e.plan.map(p=>`<li><span class="chip ${slug(p.priorite)}">${esc(p.priorite)}</span> ${esc(p.action)}</li>`).join("")}</ul></div>`).join("")
+  :"<p style='color:var(--muted)'>Ajoute ton profil à gauche pour découvrir ton indice d'élan et tes conseils sur mesure !</p>"}
+
+charger();calcul();
+</script></body></html>

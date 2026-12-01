@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Présentation Vidéo — Cap Réussite IA</title>
+<style>
+:root{
+  --bg:#07040f;--card:rgba(26,14,48,.82);--border:rgba(232,121,249,.28);
+  --text:#f8fafc;--muted:#cbb8e0;--pink:#e879f9;--cyan:#38bdf8;--mint:#34d399;--gold:#fbbf24;
+  --d:"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+body{
+  font:16px/1.5 var(--d);color:var(--text);background:var(--bg);
+  height:100vh;display:flex;flex-direction:column;overflow:hidden;
+}
+.glow{
+  position:fixed;inset:-20%;z-index:0;pointer-events:none;
+  background:radial-gradient(circle at 30% 30%,rgba(147,51,234,.35),transparent 45%),
+             radial-gradient(circle at 75% 70%,rgba(56,189,248,.25),transparent 45%);
+  animation:bgMove 12s ease-in-out infinite alternate;
+}
+@keyframes bgMove{to{transform:translate(4%,3%) scale(1.06)}}
+
+/* Barre de progression vidéo en haut */
+.progress-bar{position:relative;z-index:5;display:flex;gap:6px;padding:14px 24px 0}
+.seg{flex:1;height:4px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;cursor:pointer}
+.seg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--cyan));transition:width .1s linear}
+.seg.done i{width:100%}
+
+/* Scène centrale */
+.stage{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;padding:20px 6vw}
+.slide{
+  position:absolute;width:88%;max-width:1120px;
+  opacity:0;transform:translateY(28px) scale(.97);pointer-events:none;
+  transition:opacity .65s ease,transform .65s cubic-bezier(.2,.9,.3,1);
+}
+.slide.active{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+
+.kicker{
+  display:inline-block;padding:6px 14px;border-radius:99px;font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  background:rgba(232,121,249,.16);border:1px solid rgba(232,121,249,.45);color:#f5d0fe;margin-bottom:16px;
+}
+h1{font:900 clamp(2.2rem,5vw,4.2rem)/1.06 var(--d);margin-bottom:16px}
+.grad{background:linear-gradient(120deg,#fff,#f0abfc,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:1.18rem;color:var(--muted);max-width:58ch}
+
+/* Diagrammes animés */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+@media(max-width:850px){.flow{grid-template-columns:1fr 1fr}}
+.box{
+  padding:22px 18px;border-radius:20px;background:var(--card);border:1px solid var(--border);
+  backdrop-filter:blur(16px);box-shadow:0 18px 40px rgba(0,0,0,.45);
+  transform:translateY(20px);opacity:0;transition:all .5s ease;
+}
+.slide.active .box{transform:translateY(0);opacity:1}
+.slide.active .box:nth-child(1){transition-delay:.15s}
+.slide.active .box:nth-child(2){transition-delay:.3s}
+.slide.active .box:nth-child(3){transition-delay:.45s}
+.slide.active .box:nth-child(4){transition-delay:.6s}
+.num{font:900 1.6rem var(--d);color:var(--cyan);margin-bottom:6px}
+.box h3{font:800 1.05rem var(--d);margin-bottom:6px;color:#fff}
+.box p{font-size:.9rem;color:var(--muted)}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:24px}
+@media(max-width:800px){.two-col{grid-template-columns:1fr}}
+.code-card{
+  padding:20px;border-radius:18px;background:#0e081c;border:1px solid rgba(56,189,248,.35);
+  font-family:Consolas,monospace;font-size:.88rem;color:#e0f2fe;line-height:1.55;
+}
+.hl{color:#f0abfc;font-weight:700}.gr{color:#34d399}
+
+/* Zone téléprompteur (texte à lire en français simple) */
+.teleprompter{
+  position:relative;z-index:5;
+  background:rgba(13,7,26,.92);border-top:1px solid rgba(255,255,255,.14);
+  padding:16px 6vw;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+}
+.script-text{flex:1;min-width:280px}
+.script-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.15em;color:var(--gold);font-weight:800;margin-bottom:4px}
+#speech{font-size:1.05rem;color:#fff;font-weight:500}
+.controls{display:flex;gap:10px;align-items:center}
+button{
+  padding:10px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.08);color:#fff;font:700 .88rem var(--d);cursor:pointer;
+}
+button.play{background:linear-gradient(135deg,#e879f9,#38bdf8);color:#140626;border:none}
+</style></head><body>
+
+<div class="glow"></div>
+<div class="progress-bar" id="pbar"></div>
+
+<main class="stage">
+  <!-- SLIDE 1 -->
+  <section class="slide active" data-dur="12000" data-speech="Bonjour. Aujourd'hui, je vous présente Cap Réussite IA : une application web intelligente qui aide les étudiants à suivre leur progression et à atteindre leurs objectifs.">
+    <span class="kicker">01 • Introduction</span>
+    <h1><span class="grad">Cap Réussite IA</span></h1>
+    <p class="lead">Un coach universitaire intelligent qui prédit les chances de réussite d'un étudiant et génère automatiquement des conseils motivants.</p>
+    <div class="flow">
+      <div class="box"><div class="num">01</div><h3>Profil Étudiant</h3><p>Saisie simple via des curseurs interactifs.</p></div>
+      <div class="box"><div class="num">02</div><h3>Modèle IA</h3><p>Prédiction entraînée sur Google Colab.</p></div>
+      <div class="box"><div class="num">03</div><h3>Plan d'Action</h3><p>Conseils personnalisés générés en direct.</p></div>
+      <div class="box"><div class="num">04</div><h3>Simulateur</h3><p>Calcul de la note nécessaire au prochain examen.</p></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 -->
+  <section class="slide" data-dur="14000" data-speech="Pour l'intelligence artificielle, j'ai utilisé Google Colab avec Scikit-Learn. Le modèle analyse cinq critères : les révisions personnelles à la maison, les absences, la moyenne actuelle, la participation et le sommeil.">
+    <span class="kicker">02 • Machine Learning (Google Colab)</span>
+    <h1>Un modèle entraîné sur <span class="grad">5 habitudes clés</span></h1>
+    <div class="two-col">
+      <div class="box" style="opacity:1;transform:none">
+        <h3>Pourquoi ces critères ?</h3>
+        <p style="margin-top:8px">À l'université, tous les étudiants suivent les mêmes heures de cours. Ce qui fait la différence, ce sont les <b>révisions personnelles à la maison</b>, la régularité, l'implication et le sommeil.</p>
+      </div>
+      <div class="code-card">
+        <span class="gr"># Modèle entraîné dans Google Colab</span><br>
+        modele = <span class="hl">GradientBoostingClassifier()</span><br>
+        modele.fit(X, y)<br><br>
+        <span class="gr"># Prédiction de probabilité (0 à 100 %)</span><br>
+        proba = modele.predict_proba(etudiant)[0, 1]
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 -->
+  <section class="slide" data-dur="14000" data-speech="Côté architecture, l'interface en HTML, CSS et JavaScript envoie les données à un serveur Python Flask. Le serveur interroge le modèle, enregistre les résultats dans une base SQLite et déclenche l'automatisation.">
+    <span class="kicker">03 • Architecture &amp; Automatisation</span>
+    <h1>Du formulaire au <span class="grad">plan d'action automatique</span></h1>
+    <div class="flow">
+      <div class="box"><div class="num">Frontend</div><h3>HTML / CSS / JS</h3><p>Tableau de bord interactif et graphiques Chart.js.</p></div>
+      <div class="box"><div class="num">API</div><h3>Python Flask</h3><p>Reçoit le profil via <code>/api/etudiants</code>.</p></div>
+      <div class="box"><div class="num">Base</div><h3>SQLite</h3><p>Sauvegarde les profils et les plans générés.</p></div>
+      <div class="box"><div class="num">Trigger</div><h3>Automatisation</h3><p>Crée les conseils sans intervention manuelle.</p></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 -->
+  <section class="slide" data-dur="12000" data-speech="Enfin, au lieu de décourager l'étudiant, l'application propose un simulateur d'objectif pour savoir exactement quelle note viser au prochain contrôle. Passons maintenant à la démonstration en direct !">
+    <span class="kicker">04 • Démonstration</span>
+    <h1>Place à la <span class="grad">démonstration en direct</span></h1>
+    <p class="lead">Testons ensemble un profil étudiant, observons les graphiques se mettre à jour et simulons une note d'examen.</p>
+    <div class="two-col">
+      <div class="box" style="opacity:1;transform:none">
+        <h3>Approche bienveillante</h3>
+        <p style="margin-top:6px">Chaque profil est classé selon sa dynamique (<i>En pleine lancée</i>, <i>Bon potentiel</i> ou <i>À booster</i>) avec des étapes concrètes pour progresser.</p>
+      </div>
+      <div class="box" style="opacity:1;transform:none">
+        <h3>Simulateur d'objectif</h3>
+        <p style="margin-top:6px">Calcule automatiquement la note minimale requise à l'examen restant selon les coefficients.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="teleprompter">
+  <div class="script-text">
+    <div class="script-label">🎙️ Texte simple à lire pendant cette scène :</div>
+    <div id="speech"></div>
+  </div>
+  <div class="controls">
+    <button onclick="go(idx-1)">◀ Précédent</button>
+    <button class="play" id="playBtn" onclick="togglePlay()">⏸ Pause</button>
+    <button onclick="go(idx+1)">Suivant ▶</button>
+  </div>
+</footer>
+
+<script>
+const slides=[...document.querySelectorAll(".slide")];
+const pbar=document.getElementById("pbar");
+pbar.innerHTML=slides.map((_,i)=>`<div class="seg" onclick="go(${i})"><i id="s${i}"></i></div>`).join("");
+
+let idx=0,playing=true,elapsed=0,last=performance.now();
+function go(n){
+  idx=(n+slides.length)%slides.length;
+  elapsed=0;
+  slides.forEach((s,i)=>{
+    s.classList.toggle("active",i===idx);
+    document.getElementById("s"+i).parentElement.classList.toggle("done",i<idx);
+    document.getElementById("s"+i).style.width=i<idx?"100%":"0%";
+  });
+  document.getElementById("speech").textContent=slides[idx].dataset.speech;
+}
+function togglePlay(){
+  playing=!playing;
+  document.getElementById("playBtn").textContent=playing?"⏸ Pause":"▶ Lecture";
+  last=performance.now();
+}
+function tick(now){
+  if(playing){
+    elapsed+=now-last;
+    const dur=+slides[idx].dataset.dur;
+    document.getElementById("s"+idx).style.width=Math.min(100,elapsed/dur*100)+"%";
+    if(elapsed>=dur)go(idx+1);
+  }
+  last=now;
+  requestAnimationFrame(tick);
+}
+go(0);
+requestAnimationFrame(tick);
+</script></body></html>
